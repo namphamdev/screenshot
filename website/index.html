@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snapr: capture it, mark it up, send it</title>
+<meta name="description" content="Snapr is a free, open source screenshot and screen recording app for macOS and Windows. Capture, annotate, beautify and share in seconds.">
+<meta property="og:title" content="Snapr: capture it, mark it up, send it">
+<meta property="og:description" content="The free, open source screenshot tool for macOS and Windows.">
+<meta property="og:image" content="assets/img/editor-background.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/snapr.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><img src="assets/img/snapr.svg" alt="" width="32" height="32"><span>Snapr</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#annotate">Features</a>
+      <a href="#shortcuts">Shortcuts</a>
+      <a href="#start">Get started</a>
+      <a href="https://github.com/namphamdev/screenshot" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <a class="btn btn-sm btn-dark" href="https://github.com/namphamdev/screenshot/releases/latest">Download</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-copy">
+      <a class="pill" href="https://github.com/namphamdev/screenshot/releases/latest">
+        <span class="pill-tag">New</span> Version 0.0.2 is out <span aria-hidden="true">→</span>
+      </a>
+      <h1>Capture it. Mark it up.<br><span class="grad">Send it.</span> In seconds.</h1>
+      <p class="lead">The screenshot tool that stays out of your way, until you need it. Free and open source for macOS and Windows.</p>
+      <div class="cta">
+        <a class="btn btn-primary" id="dl-primary" href="https://github.com/namphamdev/screenshot/releases/latest">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg>
+          <span id="dl-label">Download for macOS</span>
+        </a>
+        <a class="btn btn-ghost" id="dl-other" href="https://github.com/namphamdev/screenshot/releases/latest">Also on Windows</a>
+      </div>
+      <p class="fine">macOS 13+ (Apple silicon &amp; Intel) · Windows 10 &amp; 11 · MIT license</p>
+    </div>
+
+    <div class="wrap">
+      <figure class="window hero-shot reveal">
+        <div class="window-bar"><i></i><i></i><i></i></div>
+        <img src="assets/img/editor-background.png" alt="Snapr editor: an annotated screenshot on a purple gradient background" width="2360" height="1520">
+        <div class="float float-a" aria-hidden="true"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>4</kbd><span>Capture area</span></div>
+        <div class="float float-b" aria-hidden="true"><span class="dot"></span>Copied to clipboard</div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- STRIP -->
+  <section class="strip">
+    <div class="wrap strip-inner">
+      <div><strong>1 shortcut</strong><span>to capture anything</span></div>
+      <div><strong>10+ tools</strong><span>to point at what matters</span></div>
+      <div><strong>0 dollars</strong><span>free and open source</span></div>
+      <div><strong>2 platforms</strong><span>macOS and Windows</span></div>
+    </div>
+  </section>
+
+  <!-- ANNOTATE -->
+  <section class="feature" id="annotate">
+    <div class="wrap split">
+      <div class="copy reveal">
+        <p class="eyebrow">Annotate</p>
+        <h2>Point at what matters.</h2>
+        <p>Arrows, boxes, circles, highlighter, text labels and numbered steps. Everything you need to say “look here, then here”, without opening a design app.</p>
+        <ul class="checks">
+          <li><b>Blur or pixelate</b> passwords, emails and anything private before you share.</li>
+          <li><b>Spotlight</b> dims everything except the part you want people to see.</li>
+          <li><b>Crop, undo, redo.</b> Nothing is final until you save.</li>
+        </ul>
+      </div>
+      <figure class="window reveal">
+        <div class="window-bar"><i></i><i></i><i></i></div>
+        <img src="assets/img/editor.png" alt="The Snapr editor with arrows, a box, numbered steps, a label and a blurred area" width="2360" height="1520" loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <!-- BEAUTIFY: before / after -->
+  <section class="feature feature-tint" id="beautify">
+    <div class="wrap">
+      <div class="center-copy reveal">
+        <p class="eyebrow">Beautify</p>
+        <h2>Make it look good. One click.</h2>
+        <p>Put your capture on a soft gradient with padding, rounded corners and a shadow. Perfect for tweets, slides, release notes and docs. No more cropping screenshots in Figma.</p>
+      </div>
+      <div class="compare reveal" id="compare" style="--pos:50%">
+        <img src="assets/img/editor-background.png" alt="After: the capture on a gradient background" width="2360" height="1520" loading="lazy">
+        <div class="compare-before">
+          <img src="assets/img/editor.png" alt="Before: the plain capture" width="2360" height="1520" loading="lazy">
+        </div>
+        <span class="compare-tag tag-l">Before</span>
+        <span class="compare-tag tag-r">After</span>
+        <div class="compare-handle" aria-hidden="true"><span>⟷</span></div>
+        <input type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after">
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK ACCESS + PIN -->
+  <section class="feature" id="quick">
+    <div class="wrap split split-rev">
+      <div class="copy reveal">
+        <p class="eyebrow">Quick Access</p>
+        <h2>Your captures, right where you need them.</h2>
+        <p>Every new capture lands as a thumbnail in the corner of your screen. <b>Copy</b> it, <b>save</b> it, <b>annotate</b> it, <b>pin</b> it, or just <b>drag it</b> straight into any app. Ignore it, and it quietly goes away.</p>
+        <div class="mini-card">
+          <div class="mini-icon" aria-hidden="true">📌</div>
+          <div>
+            <h3>Pin to screen</h3>
+            <p>Copying numbers from one window into another? Pin a capture so it floats above every window, then zoom, fade or move it as you work.</p>
+          </div>
+        </div>
+      </div>
+      <figure class="quick-shot reveal">
+        <img src="assets/img/quick.png" alt="Quick Access: capture thumbnails in the corner of the screen with Copy and Save buttons" width="544" height="800" loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="feature feature-dark" id="history">
+    <div class="wrap">
+      <div class="center-copy reveal">
+        <p class="eyebrow">History</p>
+        <h2>Never lose a screenshot again.</h2>
+        <p>Every screenshot and recording you take is kept in one place. Filter by type, then open, copy, pin or reveal any of them. Old ones are cleaned up for you.</p>
+      </div>
+      <figure class="window window-dark reveal">
+        <div class="window-bar"><i></i><i></i><i></i></div>
+        <img src="assets/img/history.png" alt="Snapr history: a grid of past screenshots, window captures, videos and GIFs" width="1760" height="1280" loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <!-- GRID -->
+  <section class="feature" id="more">
+    <div class="wrap">
+      <div class="center-copy reveal">
+        <p class="eyebrow">And then some</p>
+        <h2>Everything else you’d expect.</h2>
+      </div>
+      <div class="grid">
+        <article class="card reveal"><span class="ic">🎯</span><h3>Area, window or full screen</h3><p>A magnifier for pixel-perfect selection, window captures with a nice shadow, and “capture the same area again”.</p></article>
+        <article class="card reveal"><span class="ic">🎬</span><h3>Screen recording</h3><p>Record any part of your screen as a video or a GIF, with pause and resume.</p></article>
+        <article class="card reveal"><span class="ic">📜</span><h3>Scrolling capture</h3><p>Grab a whole long web page or chat in one image, just by scrolling.</p></article>
+        <article class="card reveal"><span class="ic">🔤</span><h3>Copy text from anything</h3><p>Select an area and the text in it goes to your clipboard, even from images and videos.</p></article>
+        <article class="card reveal"><span class="ic">⏱️</span><h3>Self-timer</h3><p>Capture menus and hover states that disappear the moment you press a key.</p></article>
+        <article class="card reveal"><span class="ic">🧹</span><h3>Hide desktop icons</h3><p>A clean desktop for your screenshots and screen shares.</p></article>
+        <article class="card reveal"><span class="ic">⌨️</span><h3>Your shortcuts</h3><p>Every action has a shortcut, and you can change every one of them.</p></article>
+        <article class="card reveal"><span class="ic">🌗</span><h3>Light and dark</h3><p>Looks at home on your desktop, any time of day.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHORTCUTS -->
+  <section class="feature feature-tint" id="shortcuts">
+    <div class="wrap narrow">
+      <div class="center-copy reveal">
+        <p class="eyebrow">Shortcuts</p>
+        <h2>Keep your hands on the keyboard.</h2>
+        <div class="seg" role="tablist" aria-label="Platform">
+          <button role="tab" data-os="mac" aria-selected="true">macOS</button>
+          <button role="tab" data-os="win" aria-selected="false">Windows</button>
+        </div>
+      </div>
+      <div class="keys reveal" id="keys"></div>
+      <p class="fine center" id="keys-note">On macOS, ⌘⇧3, ⌘⇧4 and ⌘⇧5 work once the system’s own screenshot shortcuts are off (System Settings › Keyboard › Keyboard Shortcuts › Screenshots). Change any shortcut in Snapr’s Settings › Shortcuts.</p>
+    </div>
+  </section>
+
+  <!-- GET STARTED -->
+  <section class="feature" id="start">
+    <div class="wrap">
+      <div class="center-copy reveal">
+        <p class="eyebrow">Get started</p>
+        <h2>Up and running in a minute.</h2>
+      </div>
+      <ol class="steps">
+        <li class="reveal"><span class="num">1</span><h3>Download</h3><p>Grab the zip for your computer from the <a href="https://github.com/namphamdev/screenshot/releases/latest">releases page</a> and unzip it.</p></li>
+        <li class="reveal"><span class="num">2</span><h3>Open it</h3><p><b>macOS:</b> move Snapr to Applications, right-click › Open the first time, and allow Screen Recording. <b>Windows:</b> if SmartScreen warns, choose More info › Run anyway.</p></li>
+        <li class="reveal"><span class="num">3</span><h3>Capture</h3><p>Press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>4</kbd> on a Mac or <kbd>Alt</kbd><kbd>Shift</kbd><kbd>2</kbd> on Windows and drag over anything. That’s it.</p></li>
+      </ol>
+      <div class="honest reveal">
+        <h3>Good to know</h3>
+        <p>Snapr is new and still early. Recordings don’t include sound yet, a selection can’t stretch across two monitors, and there are no automatic updates yet. Found a bug or want a feature? <a href="https://github.com/namphamdev/screenshot/issues">Open an issue</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final">
+    <div class="wrap final-inner reveal">
+      <img src="assets/img/snapr.svg" alt="" width="96" height="96">
+      <h2>Stop sending “see attached”.<br>Start showing.</h2>
+      <div class="cta">
+        <a class="btn btn-light" href="https://github.com/namphamdev/screenshot/releases/latest">Download Snapr, it’s free</a>
+        <a class="btn btn-outline-light" href="https://github.com/namphamdev/screenshot" target="_blank" rel="noopener">★ Star on GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="brand"><img src="assets/img/snapr.svg" alt="" width="24" height="24"><span>Snapr</span></div>
+    <p>Free and open source under the MIT license. Inter typeface under the <a href="assets/fonts/Inter-LICENSE.txt">SIL Open Font License</a>.</p>
+    <nav><a href="https://github.com/namphamdev/screenshot">GitHub</a><a href="https://github.com/namphamdev/screenshot/releases">Releases</a><a href="https://github.com/namphamdev/screenshot/issues">Issues</a></nav>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
