@@ -5,6 +5,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Build the downloads on pull requests that touch packaging, without releasing.
+  pull_request:
+    paths:
+      - ".github/workflows/release.yml"
+      - "scripts/**"
+      - "packaging/**"
   workflow_dispatch:
     inputs:
       tag:
@@ -71,6 +77,7 @@ jobs:
   draft:
     name: Draft release
     needs: [macos, windows]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
