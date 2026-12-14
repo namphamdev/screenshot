@@ -11,7 +11,7 @@ use rune::{
     Align, Color, ContentSizing, Cx, DisplayTarget, DragItem, El, OverlayHandle, OverlayInput, OverlayLevel,
     OverlayOptions, OverlayPlacement, OverlaySpec, Pixels, ScreenEdge, SurfaceFit, Tx, col, el, icon, row, text,
 };
-use snapr_core::Settings;
+use snapr_core::{Settings, VideoQuality};
 use snapr_core::settings::Corner;
 use snapr_history::Kind;
 
@@ -145,6 +145,21 @@ fn copy(q: &mut Quick, id: u64) {
 fn save(q: &mut Quick, id: u64) {
     let Some(c) = card_mut(q, id) else { return };
     let s = app::settings();
+    if c.image.is_none() && s.video_quality != VideoQuality::Original {
+        // Compressing takes a while, so it runs off the UI thread.
+        let (file, kind, entry) = (c.file.clone(), c.kind, c.entry.clone());
+        main_do(|m, _| m.toast("Compressing the recording…"));
+        remove(q, id);
+        std::thread::spawn(move || match save_recording(&file, &s, kind) {
+            Ok(path) => {
+                app::with_history(|h| h.mark_saved(&entry, &path));
+                let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                main_do(move |m, _| m.toast(format!("Saved {name}")));
+            }
+            Err(e) => main_do(move |m, _| m.toast(format!("Couldn't save: {e}"))),
+        });
+        return;
+    }
     let result = match &c.image {
         Some(img) => app::save_image(img, &s, c.kind),
         None => save_recording(&c.file, &s, c.kind),
@@ -161,13 +176,32 @@ fn save(q: &mut Quick, id: u64) {
     }
 }
 
+/// Saves a recording to the save folder, compressed as the settings say. Compressing takes a
+/// moment, so call this off the UI thread unless compression is off.
 pub fn save_recording(file: &std::path::Path, s: &Settings, kind: Kind) -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(&s.save_dir)?;
     let ext = file.extension().and_then(|e| e.to_str()).unwrap_or("mp4").to_owned();
     let stem = snapr_core::naming::file_stem(&s.file_name_template, snapr_core::naming::now(), 1, kind.label());
     let path = snapr_core::naming::unique_path(&s.save_dir, &stem, &ext);
-    std::fs::copy(file, &path)?;
+    if s.video_quality == VideoQuality::Original || compress(file, &path, kind, s.video_quality).is_err() {
+        std::fs::copy(file, &path)?;
+    }
     Ok(path)
+}
+
+/// Re-encodes a recording at `quality`, keeping its format, size and frame rate. Fails, leaving
+/// nothing at `out`, when that wouldn't make the file smaller.
+fn compress(file: &std::path::Path, out: &std::path::Path, kind: Kind, quality: VideoQuality) -> Result<(), String> {
+    let format = if kind == Kind::Gif { snapr_video::Format::Gif } else { snapr_video::Format::Mp4 };
+    let edit = snapr_video::Edit::new(snapr_video::VideoReader::open(file).map_err(|e| e.to_string())?.info().duration);
+    let opts = snapr_video::ExportOptions { quality, ..snapr_video::ExportOptions::original(format) };
+    let r = snapr_video::export(file, &edit, &opts, out, &mut |_| {}, &std::sync::atomic::AtomicBool::new(false)).map_err(|e| e.to_string())?;
+    let before = std::fs::metadata(file).map(|m| m.len()).unwrap_or(u64::MAX);
+    if r.bytes >= before {
+        let _ = std::fs::remove_file(out);
+        return Err("no smaller".into());
+    }
+    Ok(())
 }
 
 fn edit(q: &mut Quick, id: u64) {
@@ -178,7 +212,8 @@ fn edit(q: &mut Quick, id: u64) {
             remove(q, id);
         }
         None => {
-            let _ = rune::open_path(&c.file);
+            crate::video_editor::edit(c.file.clone(), Some(c.entry.clone()));
+            remove(q, id);
         }
     }
 }
@@ -258,9 +293,11 @@ fn card(c: &Card) -> El {
                 .child(corner_btn("pin", &icons::PIN, "Pin").absolute(WIDTH - 32.0, h - 32.0).on_press(move |q: &mut Quick, _: &mut Tx| pin_card(q, id)));
         } else {
             let f = c.file.clone();
-            body = body.child(corner_btn("open", &icons::OPEN, "Open").absolute(WIDTH - 32.0, 6.0).on_press(move |_: &mut Quick, _: &mut Tx| {
-                let _ = rune::open_path(&f);
-            }));
+            body = body
+                .child(corner_btn("edit", &icons::EDIT, "Edit video").absolute(WIDTH - 32.0, 6.0).on_press(move |q: &mut Quick, _: &mut Tx| edit(q, id)))
+                .child(corner_btn("open", &icons::OPEN, "Open in player").absolute(WIDTH - 32.0, h - 32.0).on_press(move |_: &mut Quick, _: &mut Tx| {
+                    let _ = rune::open_path(&f);
+                }));
         }
         if let Some(saved) = c.saved.clone() {
             body = body.child(corner_btn("reveal", &icons::FOLDER, "Show in folder").absolute(6.0, h - 32.0).on_press(move |_: &mut Quick, _: &mut Tx| {

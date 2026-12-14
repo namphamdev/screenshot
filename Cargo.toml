@@ -10,6 +10,7 @@ members = [
     "crates/snapr-record",
     "crates/snapr-history",
     "crates/snapr-platform",
+    "crates/snapr-video",
 ]
 
 [workspace.package]
@@ -32,6 +33,7 @@ snapr-ocr = { path = "crates/snapr-ocr" }
 snapr-record = { path = "crates/snapr-record" }
 snapr-history = { path = "crates/snapr-history" }
 snapr-platform = { path = "crates/snapr-platform" }
+snapr-video = { path = "crates/snapr-video" }
 anyhow = "1"
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }

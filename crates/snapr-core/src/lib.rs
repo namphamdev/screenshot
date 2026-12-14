@@ -10,4 +10,4 @@ pub mod settings;
 
 pub use actions::Action;
 pub use geom::{Point, Rect};
-pub use settings::{ImageFormat, Settings};
+pub use settings::{ImageFormat, Settings, VideoQuality};

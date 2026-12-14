@@ -74,6 +74,16 @@ window, then zoom, fade or move it as you work.
 Every screenshot and recording you take is kept in one place. Filter by type, open, copy, pin
 or reveal any of them. Old ones are cleaned up for you.
 
+## Trim and shrink your recordings
+
+<img src="docs/screenshots/video-editor.png" alt="Snapr video editor: a recording with a trimmed timeline, one part cut out, and export settings with an estimated file size" width="900">
+
+Click a recording in Quick Access or History to edit it. Trim the start and end, split it and
+cut out the parts you don't need, crop it and change its speed. Then save, copy or export it as
+MP4 or GIF at the size, frame rate and compression you want, and see the file size before you
+save. Pick a compression level in Settings, and recordings you save straight from Quick Access
+come out smaller too.
+
 ## Everything else you'd expect, and then some
 
 | | |

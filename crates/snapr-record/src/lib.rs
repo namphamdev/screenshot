@@ -14,6 +14,7 @@ mod source;
 
 pub use gif_enc::GifEncoder;
 pub use mp4_enc::Mp4Encoder;
+pub use snapr_core::VideoQuality;
 
 use image::RgbaImage;
 use snapr_core::Rect;
@@ -84,9 +85,45 @@ pub struct Output {
     pub poster: RgbaImage,
 }
 
-trait Encoder: Send {
+/// Takes frames in time order and writes a file.
+pub trait Encoder: Send {
     fn push(&mut self, frame: &Frame) -> Result<()>;
     fn finish(self: Box<Self>) -> Result<()>;
+}
+
+/// Encoder settings that trade file size for quality.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Quality {
+    /// H.264 bits per pixel per frame.
+    pub bits_per_pixel: f64,
+    /// The H.264 bitrate never goes below this, in bits per second.
+    pub min_bitrate: u32,
+    /// GIF palette size, 2 to 256.
+    pub gif_colors: u16,
+    /// NeuQuant sampling factor, 1 (best) to 30 (fastest).
+    pub gif_sample: i32,
+}
+
+impl Quality {
+    /// What the recorder uses. Screen content is high detail and mostly static: roughly 0.12
+    /// bits per pixel per frame keeps text sharp at a sane file size.
+    pub const RECORDING: Quality = Quality { bits_per_pixel: 0.12, min_bitrate: 1_500_000, gif_colors: 256, gif_sample: 10 };
+
+    /// The encoder settings for a compression level. `Original` re-encodes like the recorder.
+    pub fn for_level(level: snapr_core::VideoQuality) -> Quality {
+        use snapr_core::VideoQuality as Q;
+        match level {
+            Q::Original | Q::High => Quality::RECORDING,
+            Q::Medium => Quality { bits_per_pixel: 0.06, min_bitrate: 600_000, gif_colors: 128, gif_sample: 10 },
+            Q::Low => Quality { bits_per_pixel: 0.028, min_bitrate: 250_000, gif_colors: 48, gif_sample: 15 },
+        }
+    }
+
+    /// The H.264 target bitrate for a frame size and rate, in bits per second.
+    pub fn bitrate(&self, width: u32, height: u32, fps: u32) -> u32 {
+        let bps = width as f64 * height as f64 * fps.max(1) as f64 * self.bits_per_pixel;
+        bps.clamp(self.min_bitrate as f64, 40e6) as u32
+    }
 }
 
 struct Shared {

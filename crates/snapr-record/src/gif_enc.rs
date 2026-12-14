@@ -1,6 +1,6 @@
 //! Animated GIF with a NeuQuant palette per frame.
 
-use crate::{Encoder, Frame, RecordError, Result};
+use crate::{Encoder, Frame, Quality, RecordError, Result};
 use image::RgbaImage;
 use std::fs::File;
 use std::io::BufWriter;
@@ -13,6 +13,8 @@ pub struct GifEncoder {
     last_at_cs: u64,
     pending: Option<(u64, RgbaImage)>,
     frame_cs: u16,
+    colors: usize,
+    sample: i32,
 }
 
 fn err(e: impl std::fmt::Display) -> RecordError {
@@ -21,6 +23,11 @@ fn err(e: impl std::fmt::Display) -> RecordError {
 
 impl GifEncoder {
     pub fn create(path: &Path, width: u32, height: u32, fps: u32, max_width: u32) -> Result<Self> {
+        Self::with_quality(path, width, height, fps, max_width, Quality::RECORDING)
+    }
+
+    /// Like [`GifEncoder::create`], with the palette size taken from `quality`.
+    pub fn with_quality(path: &Path, width: u32, height: u32, fps: u32, max_width: u32, quality: Quality) -> Result<Self> {
         let max_width = max_width.max(64);
         let (w, h) = if width > max_width {
             (max_width, ((height as f64 * max_width as f64 / width as f64).round() as u32).max(1))
@@ -38,13 +45,15 @@ impl GifEncoder {
             last_at_cs: 0,
             pending: None,
             frame_cs: (100 / fps.max(1)).max(2) as u16,
+            colors: quality.gif_colors.clamp(2, 256) as usize,
+            sample: quality.gif_sample.clamp(1, 30),
         })
     }
 
     fn quantize(&self, img: &RgbaImage) -> (Vec<u8>, Vec<u8>) {
         let pixels = img.as_raw();
         // Sample factor 10 is NeuQuant's speed/quality sweet spot.
-        let nq = color_quant::NeuQuant::new(10, 256, pixels);
+        let nq = color_quant::NeuQuant::new(self.sample, self.colors, pixels);
         let indices = pixels.chunks_exact(4).map(|p| nq.index_of(p) as u8).collect();
         (nq.color_map_rgb(), indices)
     }

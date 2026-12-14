@@ -109,7 +109,7 @@ impl HistoryWin {
                 None => {}
             }
         } else {
-            let _ = rune::open_path(&row.path);
+            crate::video_editor::edit(row.path.clone(), Some(id.to_owned()));
         }
     }
 
@@ -256,8 +256,14 @@ fn card(w: &HistoryWin, r: &Row, p: ui::Pal) -> El {
         };
         let (a, b, c, d) = (id.clone(), id.clone(), id.clone(), id.clone());
         let mut tools = row().key("tools").absolute(6.0, THUMB_H - 34.0).gap(4.0)
-            .child(btn("open", if r.entry.kind.is_image() { &icons::EDIT } else { &icons::PLAY }, "Open").on_press(move |w: &mut HistoryWin, _: &mut Tx| w.open_row(&a)))
+            .child(btn("open", &icons::EDIT, if r.entry.kind.is_image() { "Open" } else { "Edit video" }).on_press(move |w: &mut HistoryWin, _: &mut Tx| w.open_row(&a)))
             .child(btn("copy", &icons::COPY, "Copy").on_press(move |w: &mut HistoryWin, _: &mut Tx| w.copy_row(&b)));
+        if !r.entry.kind.is_image() {
+            let path = r.path.clone();
+            tools = tools.child(btn("player", &icons::OPEN, "Open in player").on_press(move |_: &mut HistoryWin, _: &mut Tx| {
+                let _ = rune::open_path(&path);
+            }));
+        }
         if r.entry.kind.is_image() {
             let path = r.path.clone();
             tools = tools.child(btn("pin", &icons::PIN, "Pin").on_press(move |w: &mut HistoryWin, _: &mut Tx| {

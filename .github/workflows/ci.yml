@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p snaps
-          for name in editor editor-background settings history picker quick; do
+          for name in editor editor-background settings history picker quick video-editor; do
             ./target/debug/snapr --preview "$name" --snap "snaps/$name.png" || echo "::warning::preview $name failed"
           done
       - name: Upload previews

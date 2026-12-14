@@ -18,6 +18,7 @@ mod scroll;
 mod settings_win;
 mod tray;
 mod ui;
+mod video_editor;
 
 /// Inter, the app's typeface (SIL Open Font License, see assets/fonts).
 pub static FONTS: &[&[u8]] = &[

@@ -57,4 +57,10 @@ icons! {
     OPEN = r#"<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>"#;
     MINUS = r#"<path d="M6 12h12"/>"#;
     PLUS = r#"<path d="M12 6v12M6 12h12"/>"#;
+    SCISSORS = r#"<circle cx="6.5" cy="7" r="2.5"/><circle cx="6.5" cy="17" r="2.5"/><path d="M8.7 8.3 19 16M8.7 15.7 19 8"/>"#;
+    SPLIT = r#"<path d="M12 3v18"/><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>"#;
+    MARK_IN = r#"<path d="M9 4H6v16h3"/><path d="M12 12h8M16 8l4 4-4 4"/>"#;
+    MARK_OUT = r#"<path d="M15 4h3v16h-3"/><path d="M12 12H4M8 8l-4 4 4 4"/>"#;
+    RESTORE = r#"<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/>"#;
+    FILM = r#"<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>"#;
 }

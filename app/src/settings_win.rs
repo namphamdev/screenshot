@@ -8,7 +8,7 @@ use rune::{
 };
 use rune_kit::{Kit, ShortcutRecorder, ShortcutRecorderState, shortcut_error_message};
 use snapr_core::settings::{Corner, ImageFormat, Theme};
-use snapr_core::{Action, Settings};
+use snapr_core::{Action, Settings, VideoQuality};
 
 use crate::app::{self, Main, main_do};
 use crate::{icons, tray, ui};
@@ -209,6 +209,12 @@ fn choice<T: Copy + PartialEq + 'static>(
 static FORMATS: [(ImageFormat, &str); 3] = [(ImageFormat::Png, "PNG"), (ImageFormat::Jpeg, "JPEG"), (ImageFormat::Webp, "WebP")];
 static QUALITY: [(u8, &str); 4] = [(60, "60"), (75, "75"), (85, "85"), (95, "95")];
 static THEMES: [(Theme, &str); 3] = [(Theme::System, "System"), (Theme::Light, "Light"), (Theme::Dark, "Dark")];
+static COMPRESSION: [(VideoQuality, &str); 4] = [
+    (VideoQuality::Original, "Original"),
+    (VideoQuality::High, "High"),
+    (VideoQuality::Medium, "Medium"),
+    (VideoQuality::Low, "Low"),
+];
 static TIMERS: [(u32, &str); 3] = [(3, "3 s"), (5, "5 s"), (10, "10 s")];
 static CORNERS: [(Corner, &str); 4] = [
     (Corner::BottomLeft, "Bottom left"),
@@ -345,6 +351,18 @@ fn recording(w: &SettingsWin, p: ui::Pal) -> El {
         .child(group(p, "gif", vec![
             choice(p, "gif-fps", "Frame rate", None, &GIF_FPS, s.gif_fps, |s, v| s.gif_fps = v),
             choice(p, "gif-width", "Largest width", Some("Wider recordings are scaled down to keep files small."), &GIF_WIDTH, s.gif_max_width, |s, v| s.gif_max_width = v),
+        ]))
+        .child(section_title(p, "Saving"))
+        .child(group(p, "saving", vec![
+            choice(
+                p,
+                "compression",
+                "Compression",
+                Some("Used when a recording is saved from Quick Access or right after recording. Original keeps the file as recorded."),
+                &COMPRESSION,
+                s.video_quality,
+                |s, v| s.video_quality = v,
+            ),
         ]))
         .child(text("Recordings have no sound yet.").font(ui::SMALL).color(p.faint).pl(space::S1))
 }

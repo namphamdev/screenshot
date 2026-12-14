@@ -1,0 +1,18 @@
+[package]
+name = "snapr-video"
+description = "Video decoding, editing (trim, cut, crop, speed) and compressed export for Snapr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+snapr-core.workspace = true
+snapr-record.workspace = true
+image.workspace = true
+thiserror.workspace = true
+log.workspace = true
+openh264 = "0.9.10"
+mp4 = "0.14.0"
+gif = "0.14.2"

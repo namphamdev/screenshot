@@ -11,9 +11,9 @@ use snapr_annotate::{ArrowStyle, Background, Shape, Style, TextBox};
 use snapr_core::{Point, Rect};
 use snapr_history::Kind;
 
-use crate::{editor, history_win, picker, quick, settings_win};
+use crate::{editor, history_win, picker, quick, settings_win, video_editor};
 
-pub const NAMES: [&str; 6] = ["editor", "editor-background", "settings", "history", "picker", "quick"];
+pub const NAMES: [&str; 7] = ["editor", "editor-background", "settings", "history", "picker", "quick", "video-editor"];
 
 /// A sample "screenshot": a window with a sidebar, a header and some cards.
 pub fn sample(w: u32, h: u32) -> RgbaImage {
@@ -128,6 +128,55 @@ pub fn run(name: &str, rest: Vec<String>) {
             let spec = AppSpec { fonts: crate::FONTS, ..AppSpec::without_init("Snapr Quick Access", (quick::WIDTH + 24.0, 400.0), quick::view) };
             spec.with_state(q).args(rest).run();
         }
+        "video-editor" => {
+            let path = std::env::temp_dir().join(format!("snapr-preview-{}.mp4", std::process::id()));
+            if let Err(e) = sample_video(&path) {
+                eprintln!("couldn't make a sample video: {e}");
+                return;
+            }
+            let info = match snapr_video::VideoReader::open(&path) {
+                Ok(r) => r.info().clone(),
+                Err(e) => return eprintln!("couldn't open the sample video: {e}"),
+            };
+            let mut v = video_editor::VideoEditor::new(info, None, snapr_core::VideoQuality::Medium);
+            v.playhead = Duration::from_millis(5200);
+            v.edit.set_trim(Duration::from_millis(600), Duration::from_millis(7400));
+            v.edit.split(Duration::from_millis(3000));
+            v.edit.split(Duration::from_millis(4200));
+            v.edit.toggle(1);
+            v.load_now();
+            let spec = AppSpec {
+                fonts: crate::FONTS,
+                poll: Some(video_editor::poll),
+                on_key: Some(video_editor::on_key),
+                ..AppSpec::without_init("Snapr Video Editor", (1240.0, 820.0), video_editor::view)
+            };
+            spec.with_state(v).args(rest).run();
+            let _ = std::fs::remove_file(&path);
+        }
         other => eprintln!("unknown preview {other:?}; try one of: {}", NAMES.join(", ")),
     }
+}
+
+/// An 8-second sample recording: the sample screenshot with a pointer that moves across it.
+fn sample_video(path: &std::path::Path) -> Result<(), snapr_record::RecordError> {
+    use snapr_record::{Encoder, Frame, Mp4Encoder};
+    let (w, h, fps) = (1280u32, 800u32, 15u32);
+    let base = sample(w, h);
+    let mut enc = Mp4Encoder::create(path, w, h, fps)?;
+    for i in 0..fps * 8 {
+        let mut img = base.clone();
+        let t = i as f32 / (fps * 8) as f32;
+        let (cx, cy) = ((200.0 + t * 800.0) as u32, (500.0 - (t * 6.0).sin() * 200.0) as u32);
+        for y in cy..(cy + 28).min(h) {
+            for x in cx..(cx + 28).min(w) {
+                if (x - cx) + (y - cy) < 30 {
+                    img.put_pixel(x, y, image::Rgba([255, 69, 58, 255]));
+                }
+            }
+        }
+        enc.push(&Frame { image: Arc::new(img), at: Duration::from_millis(i as u64 * 1000 / fps as u64) })?;
+    }
+    Box::new(enc).finish()?;
+    Ok(())
 }
