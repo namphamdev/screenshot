@@ -1,9 +1,16 @@
 name: CI
 
 on:
+  # Skip the app build when a change only touches the website or its deploy workflow.
   push:
     branches: [main]
+    paths-ignore:
+      - "website/**"
+      - ".github/workflows/pages.yml"
   pull_request:
+    paths-ignore:
+      - "website/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
