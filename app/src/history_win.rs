@@ -135,6 +135,7 @@ pub fn open(m: &mut Main) {
     if let Some(h) = &m.history_window
         && !h.is_closed()
     {
+        crate::dock::track(h.clone());
         h.show();
         h.focus();
         return;
@@ -145,7 +146,9 @@ pub fn open(m: &mut Main) {
         min_size: Some((560.0, 420.0)),
         ..AppSpec::without_init("Snapr History", (880.0, 640.0), view)
     };
-    m.history_window = Some(rune::open_window(WindowSpec::new("snapr-history", spec).state(HistoryWin::load())));
+    let handle = rune::open_window(WindowSpec::new("snapr-history", spec).state(HistoryWin::load()));
+    crate::dock::track(handle.clone());
+    m.history_window = Some(handle);
 }
 
 fn poll(w: &mut HistoryWin, _: f64, tx: &mut Tx) -> bool {
@@ -184,6 +187,7 @@ pub fn view(w: &HistoryWin, cx: &mut Cx<HistoryWin>) -> El {
         .key("header")
         .h(56.0)
         .px(20.0)
+        .pl(20.0_f32.max(cx.titlebar_inset() + space::S2))
         .gap(space::S3)
         .center_y()
         .fill(p.panel)

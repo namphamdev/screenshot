@@ -1,121 +1,140 @@
+<div align="center">
+
 # Snapr
 
-Screenshots, screen recording, annotation and OCR for **macOS 13+** and **Windows 10/11**,
-in the spirit of CleanShot X. Written in Rust with the [Rune](https://github.com/anomalyco/rune)
-UI framework. MIT licensed.
+**Capture it. Mark it up. Send it. In seconds.**
 
-> **Status: early.** Everything below is implemented, but the app has so far only been built
-> and unit-tested; the macOS and Windows builds still need hands-on testing on real machines.
-> See [Known gaps](#known-gaps).
+The screenshot tool that stays out of your way, until you need it.
+Free and open source for macOS and Windows.
 
-## Features
+[**Download for macOS**](https://github.com/namphamdev/screenshot/releases/latest) ·
+[**Download for Windows**](https://github.com/namphamdev/screenshot/releases/latest)
+
+<br>
+
+<img src="docs/screenshots/editor-background.png" alt="Snapr editor: an annotated screenshot on a purple gradient background" width="900">
+
+</div>
+
+---
+
+## Why Snapr?
+
+You take screenshots to *show* something: a bug, a design, a step in a guide, a number on a
+dashboard. The built-in tools give you a file on your desktop and leave the rest to you.
+
+Snapr gives you the rest. One shortcut to capture, a click to point at what matters, and it's
+already in your clipboard, ready to paste into Slack, an email, a ticket or a doc.
+
+## Point at what matters
+
+<img src="docs/screenshots/editor.png" alt="The Snapr editor with arrows, a box, numbered steps, a label and a blurred area" width="900">
+
+Arrows, boxes, circles, highlighter, text labels and numbered steps. Everything you need to say
+"look here, then here", without opening a design app.
+
+- **Blur or pixelate** passwords, emails and anything private before you share.
+- **Spotlight** dims everything except the part you want people to see.
+- **Crop**, undo, redo. Nothing is final until you save.
+
+## Make it look good
+
+One click puts your capture on a soft gradient with padding, rounded corners and a shadow.
+Perfect for tweets, slides, release notes and product docs.
+No more cropping screenshots in Figma.
+
+## Your captures, right where you need them
+
+<table>
+<tr>
+<td width="40%" valign="top">
+<img src="docs/screenshots/quick.png" alt="Quick Access: capture thumbnails in the corner of the screen with Copy and Save buttons" width="100%">
+</td>
+<td valign="top">
+
+### Quick Access
+
+Every new capture lands as a thumbnail in the corner of your screen.
+**Copy** it, **save** it, **annotate** it, **pin** it, or just **drag it** straight into
+any app. Ignore it, and it quietly goes away.
+
+### Pin to screen
+
+Need to copy numbers from one window into another? Pin a capture so it floats above every
+window, then zoom, fade or move it as you work.
+
+</td>
+</tr>
+</table>
+
+## Never lose a screenshot again
+
+<img src="docs/screenshots/history.png" alt="Snapr history: a grid of past screenshots, window captures, videos and GIFs" width="900">
+
+Every screenshot and recording you take is kept in one place. Filter by type, open, copy, pin
+or reveal any of them. Old ones are cleaned up for you.
+
+## Everything else you'd expect, and then some
 
 | | |
 |---|---|
-| **Capture** | Area (with magnifier, crosshair, size readout, arrow-key nudging), window (with optional shadow), fullscreen, previous area, all-in-one mode with a toolbar, self-timer, multi-monitor and HiDPI |
-| **Quick Access** | A stack of fresh captures in a screen corner: copy, save, annotate, pin, drag into any app, auto-close |
-| **Editor** | Arrow (three styles), line, rectangle, ellipse, pen, highlighter, text (plain, outlined, filled), numbered counters, blur, pixelate, spotlight, crop, undo/redo, background tool (gradients, padding, rounded corners, shadow), copy, save, save as, drag out, pin |
-| **Pin to screen** | Float a capture above every window; zoom, fade, copy, drag |
-| **Recording** | Screen area to MP4 (H.264) or GIF, pause/resume, countdown, show/hide pointer, frame rate settings |
-| **Scrolling capture** | Scroll the page yourself; frames are stitched as you go |
-| **Text recognition (OCR)** | Select an area and its text goes to the clipboard (Apple Vision on macOS, Windows.Media.Ocr on Windows) |
-| **History** | Every capture and recording, with thumbnails; open, copy, pin, reveal, delete, auto-prune |
-| **Other** | Hide desktop icons, global shortcuts with a recorder, menu-bar / tray menu, launch at login, light and dark themes, PNG/JPEG/WebP, file name templates |
+| 🎯 **Area, window or full screen** | A magnifier for pixel-perfect selection, window captures with a nice shadow, and "capture the same area again" |
+| 🎬 **Screen recording** | Record any part of your screen as a video or a GIF, with pause and resume |
+| 📜 **Scrolling capture** | Grab a whole long web page or chat in one image, just by scrolling |
+| 🔤 **Copy text from anything** | Select an area and the text in it goes to your clipboard, even from images and videos |
+| ⏱️ **Self-timer** | Capture menus and hover states that disappear when you press a key |
+| 🧹 **Hide desktop icons** | A clean desktop for your screenshots and screen shares |
+| ⌨️ **Your shortcuts** | Every action has a shortcut, and you can change them all |
+| 🌗 **Light and dark** | Looks at home on your desktop, any time of day |
 
-## Default shortcuts
+## Shortcuts
 
-| Action | macOS | Windows |
+| Do this | macOS | Windows |
 |---|---|---|
-| Capture fullscreen | ⌥⇧1 | Alt+Shift+1 |
-| Capture area | ⌥⇧2 | Alt+Shift+2 |
-| Capture window | ⌥⇧3 | Alt+Shift+3 |
-| Capture previous area | ⌥⇧4 | Alt+Shift+4 |
-| Record video (MP4) | ⌥⇧5 | Alt+Shift+5 |
-| Record GIF | ⌥⇧6 | Alt+Shift+6 |
-| Capture text (OCR) | ⌥⇧7 | Alt+Shift+7 |
+| Capture an area | ⌥⇧2 | Alt+Shift+2 |
+| Capture a window | ⌥⇧3 | Alt+Shift+3 |
+| Capture the full screen | ⌥⇧1 | Alt+Shift+1 |
+| Capture the same area again | ⌥⇧4 | Alt+Shift+4 |
+| All-in-one (pick what to do after selecting) | ⌥⇧0 | Alt+Shift+0 |
+| Record a video | ⌥⇧5 | Alt+Shift+5 |
+| Record a GIF | ⌥⇧6 | Alt+Shift+6 |
+| Copy text from the screen | ⌥⇧7 | Alt+Shift+7 |
 | Scrolling capture | ⌥⇧8 | Alt+Shift+8 |
 | Self-timer | ⌥⇧9 | Alt+Shift+9 |
-| All-in-one | ⌥⇧0 | Alt+Shift+0 |
 | Open history | ⌥⇧H | Alt+Shift+H |
-| Pin last capture | ⌥⇧P | Alt+Shift+P |
+| Pin the last capture | ⌥⇧P | Alt+Shift+P |
 
-Change them in **Settings → Shortcuts**. On macOS, ⇧⌘3/⇧⌘4 stay with the system screenshot tool
-unless you turn those off in System Settings and pick them here.
+Change any of them in **Settings → Shortcuts**.
 
-## Building
+## Get started
 
-```sh
-# Rust comes from rust-toolchain.toml
-cargo build --release -p snapr
-./target/release/snapr
-```
+1. [Download Snapr](https://github.com/namphamdev/screenshot/releases/latest) for your computer
+   and unzip it.
+2. **macOS 13 or later:** move Snapr to Applications. The first time, right-click it and choose
+   **Open**. When you take your first screenshot, allow **Screen Recording** in System Settings,
+   then reopen Snapr.
+   **Windows 10 or 11:** run Snapr. If Windows shows a warning, click **More info → Run anyway**.
+3. Press **⌥⇧2** (or **Alt+Shift+2**) and drag over anything on your screen. That's it.
 
-- **macOS**: the first capture asks for Screen Recording permission (System Settings → Privacy
-  & Security). Restart Snapr after granting it.
-- **Windows**: builds with the MSVC toolchain.
-- **Linux** builds and runs the tests and previews with a synthetic screen; it isn't a target.
+Snapr lives in your menu bar (or system tray on Windows), out of sight until you need it.
 
-Try single screens with sample data, without any permissions:
+## Good to know
 
-```sh
-cargo run -p snapr -- --preview editor       # also: editor-background, settings, history, picker, quick
-cargo run -p snapr -- --preview editor --snap editor.png   # headless snapshot
-```
+Snapr is new and still early. A few things aren't there yet:
 
-## Releasing
+- Recordings don't include sound.
+- A selection can't stretch across two monitors.
+- No automatic updates yet: check the [releases page](https://github.com/namphamdev/screenshot/releases) for new versions.
 
-1. Set the version in the root `Cargo.toml` and write `docs/releases/vX.Y.Z.md`.
-2. Merge to `main`, then push a tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-3. The Release workflow builds `Snapr-X.Y.Z-macos-arm64.zip`, `-macos-x64.zip` and
-   `-windows-x64.zip` and opens a **draft** release with them. Check it, then publish it on GitHub.
+Found a bug or want a feature? [Open an issue](https://github.com/namphamdev/screenshot/issues).
+We'd love to hear from you.
 
-The macOS app is ad-hoc signed only, and the Windows build is unsigned.
+---
 
-## Layout
+<div align="center">
 
-```
-app/                 the Snapr app (Rune UI)
-  src/app.rs         background app: settings, history, shortcuts, capture → clipboard/disk/Quick Access
-  src/picker.rs      full-screen area/window picker with magnifier and toolbar
-  src/quick.rs       Quick Access overlay and toasts
-  src/editor.rs      annotation editor window
-  src/pin.rs         pinned captures
-  src/record.rs      recording HUD, countdown, self-timer
-  src/scroll.rs      scrolling capture HUD
-  src/history_win.rs history window
-  src/settings_win.rs settings window
-  src/tray.rs        menu-bar / tray menu
-  src/preview.rs     --preview screens with sample data
-crates/
-  snapr-core         settings, actions and default shortcuts, geometry, file naming
-  snapr-capture      screen and window capture (xcap on macOS/Windows, synthetic elsewhere)
-  snapr-annotate     the annotation document and its CPU renderer
-  snapr-scroll       stitching for scrolling capture
-  snapr-record       MP4 (openh264) and GIF recording
-  snapr-ocr          Apple Vision / Windows.Media.Ocr
-  snapr-history      capture history on disk
-  snapr-platform     desktop icons, capture sound
-docs/RUNE.md         how Rune is pinned and how to move to a newer commit
-```
+Free and open source under the [MIT license](LICENSE).
+The bundled Inter typeface is under the [SIL Open Font License](assets/fonts/Inter-LICENSE.txt).
+Building it yourself? See [docs/RELEASING.md](docs/RELEASING.md).
 
-## Known gaps
-
-- Only compiled and unit-tested so far; needs real testing on macOS and Windows.
-- Recordings have no audio.
-- MP4 uses Cisco's openh264 encoder built from source. H.264 is patent-encumbered; distributing
-  binaries may need Cisco's prebuilt binary or the OS encoders (AVFoundation / Media Foundation)
-  instead.
-- A selection can't span two displays.
-- Not code-signed or notarized; no auto-update.
-- macOS hides desktop icons by restarting Finder.
-
-## Tiếng Việt
-
-Snapr là app chụp và quay màn hình cho macOS 13+ và Windows 10/11, theo phong cách CleanShot X,
-viết bằng Rust và Rune, giấy phép MIT. Kế hoạch ban đầu nằm trong [PLAN.md](PLAN.md). Hiện app
-mới được biên dịch và chạy unit test, chưa được thử trực tiếp trên máy Mac và Windows thật.
-
-## License
-
-MIT, see [LICENSE](LICENSE). The bundled Inter typeface is under the SIL Open Font License
-(`assets/fonts/Inter-LICENSE.txt`).
+</div>

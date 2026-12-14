@@ -205,14 +205,14 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("snapr-settings-{}", std::process::id()));
         let path = dir.join("settings.toml");
         let mut s = Settings { format: ImageFormat::Jpeg, record_fps: 60, ..Settings::default() };
-        s.set_shortcut(Action::CaptureArea, Some("cmd+shift+2".into()));
+        s.set_shortcut(Action::CaptureArea, Some("cmd+shift+2".into()));  // differs from every platform default
         s.set_shortcut(Action::OpenHistory, None);
         s.save(&path).unwrap();
         let back = Settings::load(&path).unwrap();
         assert_eq!(back, s);
         assert_eq!(back.shortcut(Action::CaptureArea).as_deref(), Some("cmd+shift+2"));
         assert_eq!(back.shortcut(Action::OpenHistory), None);
-        assert_eq!(back.shortcut(Action::CaptureFullscreen).as_deref(), Some("alt+shift+1"));
+        assert_eq!(back.shortcut(Action::CaptureFullscreen).as_deref(), Action::CaptureFullscreen.default_shortcut());
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -238,7 +238,7 @@ mod tests {
     #[test]
     fn setting_the_default_shortcut_removes_the_override() {
         let mut s = Settings::default();
-        s.set_shortcut(Action::CaptureArea, Some("alt+shift+2".into()));
+        s.set_shortcut(Action::CaptureArea, Action::CaptureArea.default_shortcut().map(str::to_owned));
         assert!(s.shortcuts.is_empty());
     }
 }

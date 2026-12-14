@@ -80,9 +80,30 @@ impl Action {
 
     pub fn from_id(id: &str) -> Option<Action> { Action::ALL.into_iter().find(|a| a.id() == id) }
 
-    /// Default global shortcut. `cmd` is ⌘ on macOS and Ctrl elsewhere. ⌘⇧3/4/5 belong to
-    /// macOS's own screenshot tool, so the defaults stay on ⌥⇧ (Alt+Shift).
+    /// Default global shortcut, in the form `rune::Shortcut` prints (`super` is ⌘ / Win).
+    ///
+    /// On macOS the defaults follow CleanShot X: ⌘⇧3 fullscreen, ⌘⇧4 area, ⌘⇧5 all-in-one,
+    /// ⌥⌘⇧4 previous area. They only fire once macOS's own screenshot shortcuts are turned off
+    /// (System Settings › Keyboard › Keyboard Shortcuts › Screenshots), as with CleanShot X.
+    /// Elsewhere the defaults stay on Alt+Shift.
     pub fn default_shortcut(self) -> Option<&'static str> {
+        if cfg!(target_os = "macos") {
+            return Some(match self {
+                Action::CaptureFullscreen => "shift+super+3",
+                Action::CaptureArea => "shift+super+4",
+                Action::AllInOne => "shift+super+5",
+                Action::CapturePreviousArea => "alt+shift+super+4",
+                Action::CaptureWindow => "alt+shift+3",
+                Action::RecordVideo => "alt+shift+5",
+                Action::RecordGif => "alt+shift+6",
+                Action::CaptureText => "alt+shift+7",
+                Action::ScrollingCapture => "alt+shift+8",
+                Action::SelfTimer => "alt+shift+9",
+                Action::OpenHistory => "alt+shift+h",
+                Action::PinLastCapture => "alt+shift+p",
+                Action::ToggleDesktopIcons | Action::OpenSettings => return None,
+            });
+        }
         Some(match self {
             Action::CaptureFullscreen => "alt+shift+1",
             Action::CaptureArea => "alt+shift+2",

@@ -511,7 +511,22 @@ pub fn open(image: Arc<RgbaImage>, scale: f32, entry: Option<String>, n: u32) {
         min_size: Some((760.0, 520.0)),
         ..AppSpec::without_init("Snapr Editor", size, view)
     };
-    let _ = rune::open_window(WindowSpec::new(format!("snapr-editor-{n}"), spec).state(ed));
+    let handle = rune::open_window(WindowSpec::new(format!("snapr-editor-{n}"), spec).state(ed));
+    // Snapr is an accessory app and Quick Access is a non-activating panel, so a new window
+    // would open behind the app in front. Rune leaves a new window's first show to the
+    // platform, so focus it (which activates the app) once it is on screen.
+    crate::dock::track(handle.clone());
+    std::thread::spawn(move || {
+        for _ in 0..20 {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            if handle.is_closed() { return; }
+            if handle.is_ready() {
+                handle.focus();
+                return;
+            }
+        }
+        handle.focus();
+    });
 }
 
 /// Keeps the selected text item in step with the text field.
@@ -565,13 +580,21 @@ pub fn on_key(e: &mut Editor, ev: &KeyEvent, tx: &mut Tx) -> bool {
 const TOP: f32 = 52.0;
 const PROPS: f32 = 46.0;
 const STATUS: f32 = 30.0;
+/// The bottom bar's height when it also holds the actions (Copy, Save…).
+const STATUS_ACTIONS: f32 = 48.0;
+/// The width the tools and the actions need in one toolbar row, not counting the room left for
+/// the traffic lights; narrower windows move the actions to the bottom bar so nothing is cut off.
+const TOOLBAR_FULL: f32 = 990.0;
 const SIDE: f32 = 236.0;
 
 pub fn view(e: &Editor, cx: &mut Cx<Editor>) -> El {
     let p = ui::pal(ui::theme_dark(cx.system_dark()));
     let (w, h) = cx.window_size();
+    let inset = cx.titlebar_inset();
+    let wide = w >= TOOLBAR_FULL + inset;
+    let status_h = if wide { STATUS } else { STATUS_ACTIONS };
     let side = if e.panel { SIDE } else { 0.0 };
-    let avail = ((w - side - 64.0).max(80.0), (h - TOP - PROPS - STATUS - 56.0).max(80.0));
+    let avail = ((w - side - 64.0).max(80.0), (h - TOP - PROPS - status_h - 56.0).max(80.0));
     let pts = (e.out.0 as f32 / e.doc.scale, e.out.1 as f32 / e.doc.scale);
     let fit = (avail.0 / pts.0).min(avail.1 / pts.1).min(1.0);
     let (dw, dh) = ((pts.0 * fit).max(1.0), (pts.1 * fit).max(1.0));
@@ -586,13 +609,16 @@ pub fn view(e: &Editor, cx: &mut Cx<Editor>) -> El {
         .w(w)
         .h(h)
         .fill(p.bg)
-        .child(toolbar(e, p))
+        .child(toolbar(e, p, inset, wide))
         .child(props(e, p))
         .child(middle)
-        .child(status_bar(e, p, fit))
+        .child(status_bar(e, p, fit, !wide))
 }
 
-fn toolbar(e: &Editor, p: ui::Pal) -> El {
+/// `inset` keeps the tools clear of the macOS traffic lights drawn over the content.
+/// `with_actions` puts Copy, Save and the rest at the trailing end; narrow windows leave them to
+/// the bottom bar.
+fn toolbar(e: &Editor, p: ui::Pal, inset: f32, with_actions: bool) -> El {
     let mut tools = row().key("tools").gap(2.0).center_y();
     for tool in Tool::ALL {
         tools = tools.child(
@@ -607,7 +633,23 @@ fn toolbar(e: &Editor, p: ui::Pal) -> El {
         .child(ui::icon_button(p, "undo", &icons::UNDO, "Undo", false).opacity(if e.undo.can_undo() { 1.0 } else { 0.4 }).on_press(|e: &mut Editor, _: &mut Tx| e.undo()))
         .child(ui::icon_button(p, "redo", &icons::REDO, "Redo", false).opacity(if e.undo.can_redo() { 1.0 } else { 0.4 }).on_press(|e: &mut Editor, _: &mut Tx| e.redo()));
 
-    let actions = row().key("actions").gap(space::S2).center_y()
+    let bar = row()
+        .key("toolbar")
+        .h(TOP)
+        .px(space::S3)
+        .pl(space::S3.max(inset + space::S2))
+        .gap(space::S2)
+        .center_y()
+        .justify_between()
+        .fill(p.panel)
+        .border(1.0, p.border)
+        .child(row().key("left").gap(space::S2).center_y().child(tools).child(ui::vsep(p)).child(history));
+    if with_actions { bar.child(actions(e, p)) } else { bar }
+}
+
+/// Background, drag, pin, Copy, Save As and Save.
+fn actions(e: &Editor, p: ui::Pal) -> El {
+    row().key("actions").gap(space::S2).center_y()
         .child(ui::icon_button(p, "background", &icons::BACKGROUND, "Background", e.panel).on_press(|e: &mut Editor, _: &mut Tx| e.toggle_background()))
         .child(
             ui::icon_button(p, "drag", &icons::DRAG, "Drag into another app", false)
@@ -618,19 +660,7 @@ fn toolbar(e: &Editor, p: ui::Pal) -> El {
         .child(ui::vsep(p))
         .child(ui::icon_label_button(p, "copy", &icons::COPY, "Copy").on_press(|e: &mut Editor, _: &mut Tx| e.copy()))
         .child(ui::icon_label_button(p, "save-as", &icons::FOLDER, "Save As…").on_press(|e: &mut Editor, tx: &mut Tx| e.save_as(tx)))
-        .child(ui::button(p, "save", "Save", true).on_press(|e: &mut Editor, _: &mut Tx| e.save()));
-
-    row()
-        .key("toolbar")
-        .h(TOP)
-        .px(space::S3)
-        .gap(space::S2)
-        .center_y()
-        .justify_between()
-        .fill(p.panel)
-        .border(1.0, p.border)
-        .child(row().key("left").gap(space::S2).center_y().child(tools).child(ui::vsep(p)).child(history))
-        .child(actions)
+        .child(ui::button(p, "save", "Save", true).on_press(|e: &mut Editor, _: &mut Tx| e.save()))
 }
 
 fn props(e: &Editor, p: ui::Pal) -> El {
@@ -861,12 +891,12 @@ fn background_panel(e: &Editor, p: ui::Pal) -> El {
         )
 }
 
-fn status_bar(e: &Editor, p: ui::Pal, fit: f32) -> El {
+fn status_bar(e: &Editor, p: ui::Pal, fit: f32, with_actions: bool) -> El {
     let (w, h) = (e.out.0, e.out.1);
     let msg = e.status.clone().unwrap_or_default();
-    row()
+    let bar = row()
         .key("status")
-        .h(STATUS)
+        .h(if with_actions { STATUS_ACTIONS } else { STATUS })
         .px(16.0)
         .gap(16.0)
         .center_y()
@@ -875,7 +905,8 @@ fn status_bar(e: &Editor, p: ui::Pal, fit: f32) -> El {
         .child(text(format!("{w} × {h} px")).font(ui::SMALL).color(p.muted))
         .child(text(format!("{}%", (fit * 100.0).round())).font(ui::SMALL).color(p.muted))
         .child(el().grow(1.0))
-        .child(text(msg).font(ui::SMALL).color(p.text))
+        .child(text(msg).font(ui::SMALL).color(p.text));
+    if with_actions { bar.child(actions(e, p)) } else { bar }
 }
 
 #[cfg(test)]

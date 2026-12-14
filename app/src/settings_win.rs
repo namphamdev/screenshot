@@ -80,6 +80,7 @@ pub fn open(m: &mut Main) {
     if let Some(h) = &m.settings_window
         && !h.is_closed()
     {
+        crate::dock::track(h.clone());
         h.show();
         h.focus();
         return;
@@ -90,7 +91,9 @@ pub fn open(m: &mut Main) {
         min_size: Some((680.0, 480.0)),
         ..AppSpec::without_init("Snapr Settings", (780.0, 560.0), view)
     };
-    m.settings_window = Some(rune::open_window(WindowSpec::new("snapr-settings", spec).state(SettingsWin::load())));
+    let handle = rune::open_window(WindowSpec::new("snapr-settings", spec).state(SettingsWin::load()));
+    crate::dock::track(handle.clone());
+    m.settings_window = Some(handle);
 }
 
 /// Saves the file name template as it is typed.

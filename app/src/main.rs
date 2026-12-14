@@ -5,6 +5,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod app;
+mod dock;
 mod editor;
 mod history_win;
 mod icons;
@@ -36,4 +37,20 @@ fn main() {
         return;
     }
     app::run();
+}
+
+#[cfg(test)]
+mod shortcut_tests {
+    use snapr_core::Action;
+
+    /// Defaults must parse, and be written the way Rune prints them, so recording the default
+    /// again in Settings doesn't save a needless override.
+    #[test]
+    fn default_shortcuts_parse_in_canonical_form() {
+        for a in Action::ALL {
+            let Some(d) = a.default_shortcut() else { continue };
+            let s: rune::Shortcut = d.parse().unwrap_or_else(|e| panic!("{d}: {e:?}"));
+            assert_eq!(s.to_string(), d);
+        }
+    }
 }

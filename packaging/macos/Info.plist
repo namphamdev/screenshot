@@ -8,6 +8,8 @@
     <string>Snapr</string>
     <key>CFBundleExecutable</key>
     <string>snapr</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
     <string>io.github.namphamdev.snapr</string>
     <key>CFBundleInfoDictionaryVersion</key>

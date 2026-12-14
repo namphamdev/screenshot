@@ -20,6 +20,7 @@ cp "target/$target/release/snapr" "$app/Contents/MacOS/snapr"
 sed "s/__VERSION__/$version/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
 printf 'APPL????' > "$app/Contents/PkgInfo"
 cp LICENSE "$app/Contents/Resources/LICENSE.txt"
+cp assets/icon/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 
 # Not signed with a Developer ID: an ad-hoc signature keeps the bundle intact
 # so macOS can remember the Screen Recording permission between launches.
