@@ -16,12 +16,14 @@ pub struct Source {
 }
 
 /// Frame time on the recording's own clock, with pauses taken out.
+#[cfg_attr(any(target_os = "macos", target_os = "windows"), allow(dead_code))]
 struct Clock {
     started: Option<Duration>,
     paused_at: Option<Duration>,
     paused_for: Duration,
 }
 
+#[cfg_attr(any(target_os = "macos", target_os = "windows"), allow(dead_code))]
 impl Clock {
     fn new() -> Self {
         Clock { started: None, paused_at: None, paused_for: Duration::ZERO }
@@ -39,6 +41,16 @@ impl Clock {
         }
         Some(raw.saturating_sub(start).saturating_sub(self.paused_for))
     }
+}
+
+/// Time spent paused so far, by the wall clock.
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+fn paused_so_far(shared: &Shared) -> Duration {
+    shared
+        .paused_total
+        .lock()
+        .map(|g| g.0 + g.1.map(|at| at.elapsed()).unwrap_or_default())
+        .unwrap_or_default()
 }
 
 fn record_error(shared: &Shared, e: String) {
@@ -90,7 +102,6 @@ impl Source {
                 // last frame at the target rate while nothing new arrives.
                 let interval = Duration::from_secs_f64(1.0 / fps.max(1) as f64);
                 let t0 = Instant::now();
-                let mut clock = Clock::new();
                 let mut last: Option<(Arc<image::RgbaImage>, Duration)> = None;
                 while !thread_shared.stop.load(Ordering::SeqCst) {
                     let image = match frames.recv_timeout(interval) {
@@ -110,9 +121,13 @@ impl Source {
                         Err(_) => break,
                     };
                     let raw = t0.elapsed();
-                    let paused = thread_shared.paused.load(Ordering::SeqCst);
                     last = Some((Arc::clone(&image), raw));
-                    let Some(at) = clock.stamp(raw, paused) else { continue };
+                    if thread_shared.paused.load(Ordering::SeqCst) || thread_shared.stop.load(Ordering::SeqCst) {
+                        continue;
+                    }
+                    // Take pauses out by the wall clock the pause button set,
+                    // not by when frames happened to arrive around it.
+                    let at = raw.saturating_sub(paused_so_far(&thread_shared));
                     if tx.send(Frame { image, at }).is_err() {
                         break;
                     }
