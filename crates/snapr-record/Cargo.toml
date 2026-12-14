@@ -1,0 +1,26 @@
+[package]
+name = "snapr-record"
+description = "Screen recording to MP4 (H.264) and GIF for Snapr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+snapr-core.workspace = true
+snapr-capture.workspace = true
+image.workspace = true
+thiserror.workspace = true
+log.workspace = true
+openh264 = "0.9.10"
+mp4 = "0.14.0"
+bytes = "1"
+gif = "0.14.2"
+color_quant = "2.0.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+xcap = "0.10.1"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+xcap = { version = "0.10.1", features = ["wgc"] }

@@ -1,0 +1,13 @@
+[package]
+name = "snapr-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared types for Snapr: geometry, settings, actions and file naming"
+
+[dependencies]
+serde.workspace = true
+toml.workspace = true
+dirs.workspace = true
+time.workspace = true
+thiserror.workspace = true

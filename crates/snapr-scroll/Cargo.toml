@@ -1,0 +1,9 @@
+[package]
+name = "snapr-scroll"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stitches the frames of a scrolling capture into one tall image"
+
+[dependencies]
+image.workspace = true
