@@ -67,14 +67,28 @@ fn recorder_end_to_end_with_pause() {
         out: path.clone(),
     })
     .unwrap();
+    // Measure the real time slept: CI machines overshoot sleeps under load.
+    let began = std::time::Instant::now();
     std::thread::sleep(Duration::from_millis(400));
+    let pause_began = std::time::Instant::now();
     rec.set_paused(true);
     std::thread::sleep(Duration::from_millis(200));
     rec.set_paused(false);
+    let paused = pause_began.elapsed();
     std::thread::sleep(Duration::from_millis(300));
+    let recording = began.elapsed() - paused;
     let out = rec.stop().unwrap();
     assert!(out.frames > 5);
-    assert!(out.duration < Duration::from_millis(850), "{:?}", out.duration);
+    // The pause is taken out: the clip is no longer than the unpaused time,
+    // give or take a frame and the time it takes to stop.
+    assert!(
+        out.duration < recording + Duration::from_millis(150),
+        "clip {:?}, recorded {:?}, paused {:?}",
+        out.duration,
+        recording,
+        paused
+    );
+    assert!(out.duration > Duration::from_millis(400), "{:?}", out.duration);
     assert!(std::fs::metadata(&path).unwrap().len() > 1000);
     std::fs::remove_file(path).ok();
 }

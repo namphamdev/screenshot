@@ -3999,7 +3999,7 @@ dependencies = [
 
 [[package]]
 name = "snapr"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "image",
  "log",
@@ -4017,7 +4017,7 @@ dependencies = [
 
 [[package]]
 name = "snapr-annotate"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "ab_glyph",
  "image",
@@ -4028,7 +4028,7 @@ dependencies = [
 
 [[package]]
 name = "snapr-capture"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "image",
  "log",
@@ -4039,7 +4039,7 @@ dependencies = [
 
 [[package]]
 name = "snapr-core"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "dirs",
  "serde",
@@ -4050,7 +4050,7 @@ dependencies = [
 
 [[package]]
 name = "snapr-history"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "image",
  "log",
@@ -4061,7 +4061,7 @@ dependencies = [
 
 [[package]]
 name = "snapr-ocr"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "image",
  "objc2 0.6.5",
@@ -4073,7 +4073,7 @@ dependencies = [
 
 [[package]]
 name = "snapr-platform"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "log",
  "windows",
@@ -4081,7 +4081,7 @@ dependencies = [
 
 [[package]]
 name = "snapr-record"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "bytes",
  "color_quant 2.0.0",
@@ -4098,7 +4098,7 @@ dependencies = [
 
 [[package]]
 name = "snapr-scroll"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "image",
 ]

@@ -13,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.0.1"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/namphamdev/screenshot"
@@ -57,3 +57,4 @@ opt-level = 2
 [profile.release]
 lto = "thin"
 codegen-units = 1
+strip = true

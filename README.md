@@ -62,6 +62,15 @@ cargo run -p snapr -- --preview editor       # also: editor-background, settings
 cargo run -p snapr -- --preview editor --snap editor.png   # headless snapshot
 ```
 
+## Releasing
+
+1. Set the version in the root `Cargo.toml` and write `docs/releases/vX.Y.Z.md`.
+2. Merge to `main`, then push a tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. The Release workflow builds `Snapr-X.Y.Z-macos-arm64.zip`, `-macos-x64.zip` and
+   `-windows-x64.zip` and opens a **draft** release with them. Check it, then publish it on GitHub.
+
+The macOS app is ad-hoc signed only, and the Windows build is unsigned.
+
 ## Layout
 
 ```
