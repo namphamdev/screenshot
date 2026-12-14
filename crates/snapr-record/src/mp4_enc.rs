@@ -125,10 +125,10 @@ impl Mp4Encoder {
 impl Encoder for Mp4Encoder {
     fn push(&mut self, frame: &Frame) -> Result<()> {
         let img = if frame.image.dimensions() == (self.width, self.height) {
-            std::borrow::Cow::Borrowed(&frame.image)
+            std::borrow::Cow::Borrowed(&*frame.image)
         } else {
             std::borrow::Cow::Owned(image::imageops::resize(
-                &frame.image,
+                &*frame.image,
                 self.width,
                 self.height,
                 image::imageops::FilterType::Triangle,

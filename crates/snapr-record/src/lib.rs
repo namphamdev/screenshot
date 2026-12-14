@@ -69,7 +69,7 @@ pub struct Options {
 
 /// One encoded frame's pixels and when it was taken.
 pub struct Frame {
-    pub image: RgbaImage,
+    pub image: std::sync::Arc<RgbaImage>,
     pub at: Duration,
 }
 
@@ -225,7 +225,7 @@ fn encode_loop(
                     Format::Mp4 => Box::new(Mp4Encoder::create(&options.out, w, h, fps)?),
                     Format::Gif => Box::new(GifEncoder::create(&options.out, w, h, fps, options.gif_max_width)?),
                 });
-                poster = Some(frame.image.clone());
+                poster = Some((*frame.image).clone());
             }
             if let Some(enc) = encoder.as_mut() {
                 enc.push(&frame)?;

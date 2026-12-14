@@ -7,9 +7,9 @@ fn tmp(name: &str) -> PathBuf {
 fn frames(n: u32, w: u32, h: u32) -> Vec<Frame> {
     (0..n)
         .map(|i| Frame {
-            image: RgbaImage::from_fn(w, h, |x, y| {
+            image: std::sync::Arc::new(RgbaImage::from_fn(w, h, |x, y| {
                 image::Rgba([((x + i * 5) % 255) as u8, (y % 255) as u8, 120, 255])
-            }),
+            })),
             at: Duration::from_millis(i as u64 * 33),
         })
         .collect()

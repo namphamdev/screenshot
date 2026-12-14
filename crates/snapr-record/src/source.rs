@@ -85,22 +85,35 @@ impl Source {
         let thread = std::thread::Builder::new()
             .name("snapr-capture".into())
             .spawn(move || {
+                // The OS sends a frame only when the screen changes, so a still
+                // screen would give a video with almost no frames. Repeat the
+                // last frame at the target rate while nothing new arrives.
+                let interval = Duration::from_secs_f64(1.0 / fps.max(1) as f64);
+                let t0 = Instant::now();
                 let mut clock = Clock::new();
+                let mut last: Option<(Arc<image::RgbaImage>, Duration)> = None;
                 while !thread_shared.stop.load(Ordering::SeqCst) {
-                    let frame = match frames.recv_timeout(Duration::from_millis(250)) {
-                        Ok(frame) => frame,
-                        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => continue,
+                    let image = match frames.recv_timeout(interval) {
+                        Ok(frame) => {
+                            if frame.raw.is_empty() {
+                                continue; // HDR frames are not supported yet.
+                            }
+                            match image::RgbaImage::from_raw(frame.width, frame.height, frame.raw) {
+                                Some(image) => Arc::new(crate::even(image)),
+                                None => continue,
+                            }
+                        }
+                        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => match &last {
+                            Some((image, sent)) if t0.elapsed().saturating_sub(*sent) >= interval => Arc::clone(image),
+                            _ => continue,
+                        },
                         Err(_) => break,
                     };
-                    if frame.raw.is_empty() {
-                        continue; // HDR frames are not supported yet.
-                    }
+                    let raw = t0.elapsed();
                     let paused = thread_shared.paused.load(Ordering::SeqCst);
-                    let Some(at) = clock.stamp(frame.timestamp, paused) else { continue };
-                    let Some(image) = image::RgbaImage::from_raw(frame.width, frame.height, frame.raw) else {
-                        continue;
-                    };
-                    if tx.send(Frame { image: crate::even(image), at }).is_err() {
+                    last = Some((Arc::clone(&image), raw));
+                    let Some(at) = clock.stamp(raw, paused) else { continue };
+                    if tx.send(Frame { image, at }).is_err() {
                         break;
                     }
                 }
@@ -152,7 +165,7 @@ impl Source {
                                 img.put_pixel(x, y, image::Rgba([255, 80, 60, 255]));
                             }
                         }
-                        if tx.send(Frame { image: crate::even(img), at }).is_err() {
+                        if tx.send(Frame { image: Arc::new(crate::even(img)), at }).is_err() {
                             break;
                         }
                         n += 1;

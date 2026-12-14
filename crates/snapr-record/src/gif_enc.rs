@@ -66,9 +66,9 @@ impl GifEncoder {
 impl Encoder for GifEncoder {
     fn push(&mut self, frame: &Frame) -> Result<()> {
         let img = if frame.image.dimensions() == (self.width, self.height) {
-            frame.image.clone()
+            (*frame.image).clone()
         } else {
-            image::imageops::resize(&frame.image, self.width, self.height, image::imageops::FilterType::Triangle)
+            image::imageops::resize(&*frame.image, self.width, self.height, image::imageops::FilterType::Triangle)
         };
         let at = (frame.at.as_millis() / 10) as u64;
         if let Some((start, prev)) = self.pending.take() {
