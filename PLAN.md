@@ -2,6 +2,8 @@
 
 > Tên tạm: **Snapr**. Mục tiêu: có các chức năng chính của CleanShot X, chạy native trên Windows 10/11 và macOS 12+, phần lõi viết bằng Rust.
 
+> **Cập nhật (quyết định đã chốt):** UI viết bằng **Rune** (https://github.com/anomalyco/rune), không dùng Tauri. Mã nguồn mở, giấy phép **MIT**. Hỗ trợ tối thiểu **macOS 13** và Windows 10 1903+. Rune được **ghim cố định một commit** (xem `docs/RUNE.md`). Phần "Kiến trúc" bên dưới là phương án ban đầu, giữ lại để tham khảo; cấu trúc thực tế nằm trong `README.md`.
+
 ---
 
 ## 1. CleanShot X có những chức năng gì

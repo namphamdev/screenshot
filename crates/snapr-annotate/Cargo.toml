@@ -1,0 +1,13 @@
+[package]
+name = "snapr-annotate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Snapr's annotation document (arrows, shapes, text, blur, counters, spotlight, crop, background) and its renderer"
+
+[dependencies]
+snapr-core.workspace = true
+serde.workspace = true
+tiny-skia.workspace = true
+ab_glyph.workspace = true
+image.workspace = true

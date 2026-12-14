@@ -1,0 +1,20 @@
+[package]
+name = "snapr-capture"
+description = "Screen, window and region capture for Snapr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+snapr-core.workspace = true
+image.workspace = true
+thiserror.workspace = true
+log.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+xcap = "0.10.1"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+xcap = { version = "0.10.1", features = ["wgc"] }

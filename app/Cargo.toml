@@ -1,0 +1,20 @@
+[package]
+name = "snapr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A screenshot and screen recording app for macOS and Windows, built with Rune"
+
+[dependencies]
+rune.workspace = true
+rune-kit.workspace = true
+snapr-core.workspace = true
+snapr-capture.workspace = true
+snapr-annotate.workspace = true
+snapr-scroll.workspace = true
+snapr-ocr.workspace = true
+snapr-record.workspace = true
+snapr-history.workspace = true
+snapr-platform.workspace = true
+image.workspace = true
+log.workspace = true
