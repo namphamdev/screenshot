@@ -244,7 +244,8 @@ pub fn cancel(m: &mut Main) {
             f.close();
         }
         tray_recording(m, false);
-        std::thread::spawn(move || s.recorder.cancel());
+        let finishing = s.recorder.end_capture();
+        std::thread::spawn(move || finishing.discard());
         m.toast("Recording discarded");
     }
 }
@@ -258,9 +259,9 @@ pub fn stop(m: &mut Main) {
     }
     tray_recording(m, false);
     m.toast("Finishing the recording…");
-    let recorder = s.recorder;
+    let finishing = s.recorder.end_capture();
     std::thread::spawn(move || {
-        let out = match recorder.stop() {
+        let out = match finishing.finish() {
             Ok(o) => o,
             Err(e) => return main_do(move |m, _| m.toast(format!("Recording failed: {e}"))),
         };

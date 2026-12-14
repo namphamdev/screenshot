@@ -168,22 +168,41 @@ impl Recorder {
     }
 
     /// Stop and finish the file.
-    pub fn stop(mut self) -> Result<Output> {
-        self.finish()
+    pub fn stop(self) -> Result<Output> {
+        self.end_capture().finish()
     }
 
     /// Stop and delete the file.
-    pub fn cancel(mut self) {
-        let path = self.options.out.clone();
-        let _ = self.finish();
-        let _ = std::fs::remove_file(path);
+    pub fn cancel(self) {
+        self.end_capture().discard();
     }
 
-    fn finish(&mut self) -> Result<Output> {
+    /// Stops capturing now and hands back the rest of the work. On macOS the
+    /// capture stream can't leave the thread that started it, but the
+    /// returned [`Finishing`] can, so the slow encoder flush can run on a
+    /// background thread.
+    pub fn end_capture(mut self) -> Finishing {
+        self.stop_source();
+        Finishing { worker: self.worker.take(), options: self.options.clone() }
+    }
+
+    fn stop_source(&mut self) {
         self.shared.stop.store(true, Ordering::SeqCst);
         if let Some(source) = self.source.take() {
             source.stop();
         }
+    }
+}
+
+/// A recording whose capture has stopped while the encoder finishes the file.
+pub struct Finishing {
+    worker: Option<JoinHandle<Result<(u32, Option<RgbaImage>, Duration)>>>,
+    options: Options,
+}
+
+impl Finishing {
+    /// Wait for the encoder and return the finished file.
+    pub fn finish(mut self) -> Result<Output> {
         let worker = self.worker.take().ok_or_else(|| RecordError::Encode("already stopped".into()))?;
         let (frames, poster, duration) = worker
             .join()
@@ -197,12 +216,20 @@ impl Recorder {
             poster,
         })
     }
+
+    /// Wait for the encoder, then delete the file.
+    pub fn discard(self) {
+        let path = self.options.out.clone();
+        let _ = self.finish();
+        let _ = std::fs::remove_file(path);
+    }
 }
 
 impl Drop for Recorder {
     fn drop(&mut self) {
-        if self.worker.is_some() {
-            let _ = self.finish();
+        self.stop_source();
+        if let Some(worker) = self.worker.take() {
+            let _ = worker.join();
         }
     }
 }
