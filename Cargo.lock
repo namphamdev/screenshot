@@ -4013,6 +4013,7 @@ dependencies = [
  "snapr-platform",
  "snapr-record",
  "snapr-scroll",
+ "snapr-video",
  "winresource",
 ]
 
@@ -4102,6 +4103,20 @@ name = "snapr-scroll"
 version = "0.0.2"
 dependencies = [
  "image",
+]
+
+[[package]]
+name = "snapr-video"
+version = "0.0.2"
+dependencies = [
+ "gif",
+ "image",
+ "log",
+ "mp4",
+ "openh264",
+ "snapr-core",
+ "snapr-record",
+ "thiserror 2.0.21",
 ]
 
 [[package]]

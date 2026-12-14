@@ -15,6 +15,7 @@ snapr-scroll.workspace = true
 snapr-ocr.workspace = true
 snapr-record.workspace = true
 snapr-history.workspace = true
+snapr-video.workspace = true
 snapr-platform.workspace = true
 image.workspace = true
 log.workspace = true

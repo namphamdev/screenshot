@@ -27,6 +27,30 @@ impl ImageFormat {
     }
 }
 
+/// How hard to compress a video when it is saved or exported. `Original` keeps the recording as
+/// it is when nothing else changes, and re-encodes at recording quality when it must.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum VideoQuality {
+    #[default]
+    Original,
+    High,
+    Medium,
+    Low,
+}
+
+impl VideoQuality {
+    pub const ALL: [VideoQuality; 4] = [VideoQuality::Original, VideoQuality::High, VideoQuality::Medium, VideoQuality::Low];
+    pub fn label(self) -> &'static str {
+        match self {
+            VideoQuality::Original => "Original",
+            VideoQuality::High => "High",
+            VideoQuality::Medium => "Medium",
+            VideoQuality::Low => "Low",
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum Corner {
@@ -83,6 +107,8 @@ pub struct Settings {
     pub gif_fps: u32,
     pub gif_max_width: u32,
     pub record_countdown: bool,
+    /// Compression for recordings saved from Quick Access or right after recording.
+    pub video_quality: VideoQuality,
 
     // History
     pub history_enabled: bool,
@@ -122,6 +148,7 @@ impl Default for Settings {
             gif_fps: 15,
             gif_max_width: 960,
             record_countdown: true,
+            video_quality: VideoQuality::Original,
             history_enabled: true,
             history_keep_days: 30,
             shortcuts: BTreeMap::new(),
@@ -204,7 +231,7 @@ mod tests {
     fn round_trips_through_toml() {
         let dir = std::env::temp_dir().join(format!("snapr-settings-{}", std::process::id()));
         let path = dir.join("settings.toml");
-        let mut s = Settings { format: ImageFormat::Jpeg, record_fps: 60, ..Settings::default() };
+        let mut s = Settings { format: ImageFormat::Jpeg, record_fps: 60, video_quality: VideoQuality::Medium, ..Settings::default() };
         s.set_shortcut(Action::CaptureArea, Some("cmd+shift+2".into()));  // differs from every platform default
         s.set_shortcut(Action::OpenHistory, None);
         s.save(&path).unwrap();

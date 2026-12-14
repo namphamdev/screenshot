@@ -1,6 +1,6 @@
 //! H.264 in an MP4 container.
 
-use crate::{Encoder, Frame, RecordError, Result};
+use crate::{Encoder, Frame, Quality, RecordError, Result};
 use bytes::Bytes;
 use mp4::{AvcConfig, FourCC, MediaConfig, Mp4Config, Mp4Sample, Mp4Writer, TrackConfig, TrackType};
 use openh264::encoder::{BitRate, Encoder as H264, EncoderConfig, FrameRate, FrameType, IntraFramePeriod, UsageType};
@@ -41,10 +41,14 @@ fn err(e: impl std::fmt::Display) -> RecordError {
 
 impl Mp4Encoder {
     pub fn create(path: &Path, width: u32, height: u32, fps: u32) -> Result<Self> {
-        let (width, height) = (width & !1, height & !1);
-        // Screen content: high detail, mostly static. Roughly 0.12 bits per
-        // pixel per frame keeps text sharp at a sane file size.
-        let bps = ((width as f64 * height as f64 * fps as f64) * 0.12).clamp(1.5e6, 40e6) as u32;
+        Self::with_quality(path, width, height, fps, Quality::RECORDING)
+    }
+
+    /// Like [`Mp4Encoder::create`], with the bitrate taken from `quality`.
+    pub fn with_quality(path: &Path, width: u32, height: u32, fps: u32, quality: Quality) -> Result<Self> {
+        let (width, height) = ((width & !1).max(2), (height & !1).max(2));
+        let fps = fps.clamp(1, 60);
+        let bps = quality.bitrate(width, height, fps);
         let config = EncoderConfig::new()
             .usage_type(UsageType::ScreenContentRealTime)
             .bitrate(BitRate::from_bps(bps))
